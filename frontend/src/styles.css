@@ -989,12 +989,9 @@ textarea.tf-input {
   margin: -12px 0 0;
 }
 .logo {
-  width: 60px;
-  height: 60px;
   margin: 0 auto 10px;
-  border-radius: 18px;
-  background: var(--md-secondary);
-  color: var(--md-on-secondary);
+  border-radius: 15px;
+  box-shadow: 0 8px 20px -8px rgba(22, 21, 27, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1559,4 +1556,7 @@ textarea.tf-input {
 :root[data-theme='dark'] .segment.selected {
   background: var(--md-surface-container-highest);
   box-shadow: none;
+}
+:root[data-theme='dark'] .logo {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 20px -8px rgba(0, 0, 0, 0.6);
 }

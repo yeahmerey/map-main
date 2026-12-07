@@ -4,6 +4,7 @@ import { FilledButton, IconButton, TextButton } from '../components/ui/Buttons';
 import { Icon } from '../components/ui/Icon';
 import { TextField } from '../components/ui/TextField';
 import { ThemeToggleButton } from '../components/ui/ThemeSwitch';
+import { BrandMark } from '../components/ui/BrandMark';
 import { useAuth } from '../context/AuthContext';
 import { useUi } from '../context/UiContext';
 import { AuthException } from '../services/authService';
@@ -73,9 +74,7 @@ export function LoginPage() {
         }}
         noValidate
       >
-        <div className="logo">
-          <Icon name="map" size={40} />
-        </div>
+        <BrandMark size={64} className="logo" />
         <h1 className="app-title">
           Campus <em>Tap</em>
         </h1>
