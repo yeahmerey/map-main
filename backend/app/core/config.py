@@ -1,0 +1,46 @@
+"""Настройки бэкенда из переменных окружения."""
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+def _bool(name: str, default: bool = False) -> bool:
+    v = os.getenv(name)
+    if v is None:
+        return default
+    return v.strip().lower() in {"1", "true", "yes", "on"}
+
+
+@dataclass(frozen=True)
+class Settings:
+    # true — демо без Firebase: любая почта @kbtu.kz, данные в локальной базе SQLite.
+    demo: bool = field(default_factory=lambda: _bool("DEMO"))
+
+    # Проект Firebase: тот же, что и у прежнего приложения (аккаунты и база не меняются).
+    firebase_project_id: str = field(default_factory=lambda: os.getenv("FIREBASE_PROJECT_ID", "kbtu-map-app"))
+
+    # Куда класть SQLite-файл демо-режима.
+    data_dir: Path = field(default_factory=lambda: Path(os.getenv("DATA_DIR", Path(__file__).resolve().parents[2] / "data")))
+
+    # Сколько секунд держать этажи и сотрудников в памяти, чтобы не читать Firestore на каждый запрос.
+    cache_ttl: float = field(default_factory=lambda: float(os.getenv("CACHE_TTL", "20")))
+
+    # Разрешённые источники для разработки (vite dev server).
+    cors_origins: list[str] = field(
+        default_factory=lambda: [o for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o]
+    )
+
+    @property
+    def firestore_base(self) -> str:
+        return f"https://firestore.googleapis.com/v1/projects/{self.firebase_project_id}/databases/(default)/documents"
+
+    @property
+    def firestore_doc_prefix(self) -> str:
+        return f"projects/{self.firebase_project_id}/databases/(default)/documents"
+
+
+settings = Settings()
+
+# Разрешённый домен университетской почты.
+KBTU_DOMAIN = "kbtu.kz"

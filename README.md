@@ -1,0 +1,96 @@
+# kbtu_map_web
+
+**Campus Tap** — веб-приложение с картой главного корпуса КБТУ: этажи 0–5, поиск аудиторий, мест
+и преподавателей (с поправкой на опечатки), маршрут от точки А до точки Б по лестнице или на лифте,
+вход по почте `@kbtu.kz` и встроенная админ-панель (редактор этажей, преподаватели, роли).
+
+- **backend/** — FastAPI (Python 3.12): данные кампуса, маршруты, поиск, пользователи и роли.
+- **frontend/** — React 18 + Vite: интерфейс (карта на SVG, Material 3).
+- **tools/** — описание планов этажей и генератор стартовых данных.
+- `firestore.rules`, `firebase.json`, `.firebaserc` — правила доступа Firestore и привязка к проекту Firebase.
+
+## Запуск (Docker, одной командой)
+
+```bash
+docker compose up --build
+```
+
+Сайт: http://localhost:8080. Остановить: `Ctrl + C` или `docker compose down`.
+
+- Демо без Firebase (любая почта `@kbtu.kz`, вы сразу администратор, данные хранятся на этом сервере):
+  `DEMO=true docker compose up --build`
+- Другой порт: `PORT=3000 docker compose up --build`
+
+Внутри два контейнера: `backend` (uvicorn, порт 8000 внутри сети) и `frontend` (nginx раздаёт
+собранный React и проксирует `/api` на backend).
+
+## Запуск для разработки
+
+```bash
+# терминал 1 — backend
+cd backend
+python -m venv .venv && .venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload                       # демо: set DEMO=true (PowerShell: $env:DEMO="true")
+
+# терминал 2 — frontend
+cd frontend
+npm install
+npm run dev                                         # http://localhost:5173, /api → localhost:8000
+```
+
+Тесты: `cd backend && pytest` (маршруты, поиск, API демо-режима) и `cd frontend && npx vitest run`.
+
+## Структура
+
+```
+backend/app/
+  main.py          приложение FastAPI, CORS, обработчик ошибок
+  api/             маршруты /api/* (campus, navigation, users)
+  core/            настройки, ошибки, проверка Firebase ID-токена
+  db/              клиент Firestore (REST) и локальное хранилище SQLite (демо)
+  migration/       стартовые планы этажей (seed/campus.json) и схема локальной БД
+  schemas/         модели Pydantic: этаж, помещение, граф, маршрут, пользователь
+  services/        кэш данных кампуса, алгоритм Дейкстры, поиск, проверка этажа, роли
+frontend/src/
+  components/      UI-компоненты: карта, карточка места, панель маршрута, админка
+  context/         Auth / Campus / Ui — общее состояние
+  pages/           вход, подтверждение почты, карта, поиск, админ-страницы
+  services/        Firebase Auth, клиент API, тема Material 3, геометрия карты
+  App.jsx, main.jsx, styles.css
+```
+
+API (всё под `/api`): `GET /config`, `POST /me`, `GET /campus`, `PUT /floors/{level}`,
+`POST /floors/import-seed`, `POST /floors/check`, `PUT|DELETE /staff/{id}`, `POST /route`,
+`GET /search`, `GET /users`, `PATCH /users/{uid}`, `GET /health`. Документация: http://localhost:8000/docs
+при запуске backend для разработки.
+
+## Firebase
+
+Проект `kbtu-map-app`, те же аккаунты и та же база, что и раньше.
+
+- **Вход** (регистрация, подтверждение почты, сброс пароля) идёт в браузере через Firebase JS SDK.
+- **Данные** (Firestore) читает и пишет backend, передавая ID-токен пользователя. Поэтому правила
+  из `firestore.rules` по-прежнему действуют, а сервисный ключ не нужен. Backend сам проверяет токен
+  (подпись Google, подтверждённая почта `@kbtu.kz`).
+- Модель данных не изменилась:
+  - `floors/L{n}` — этаж целиком: фигуры (`shapes`), точки (`nodes`), связи (`edges`);
+  - `staff/{id}` — сотрудник и `roomId` его кабинета;
+  - `users/{uid}` — профиль и роль (`student` / `admin`).
+- Опубликовать правила: `firebase deploy --only firestore:rules` (или Firestore → Rules в консоли).
+- **Первый администратор:** зарегистрируйтесь и подтвердите почту, затем в консоли Firestore:
+  `users` → ваш документ → `role` = `admin`. Дальше админов назначают из приложения.
+- Если в базе нет планов: Профиль → Админ-панель → «Восстановить исходные планы KBTU».
+
+## Стартовые планы этажей
+
+Описаны в `tools/floors_spec.py`. Генератор пишет `backend/app/migration/seed/campus.json`:
+
+```bash
+python tools/gen_seed.py
+```
+
+Номера и границы комнат перенесены по скриншотам низкого разрешения: их нужно проверить на месте
+и поправить в редакторе. Лестницы связаны между этажами по ID (`A`, `B` — левое крыло, `C`, `D` —
+правое, `E` — центр, `F`, `G` — углы нижнего корпуса, `H`, `I`, `J` — центр 1–2 этажа). Лифт добавляется
+в редакторе с одинаковым ID на каждом этаже, после этого появляется маршрут «На лифте».

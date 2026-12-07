@@ -1,0 +1,26 @@
+# Запуск веб-версии одной командой:  docker compose up --build
+# Сайт: http://localhost:8080
+name: kbtu_map_web
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      # false — настоящий Firebase (вход по @kbtu.kz, общая база).
+      # true  — демо без Firebase: любая почта @kbtu.kz, данные в SQLite на сервере.
+      DEMO: ${DEMO:-false}
+      FIREBASE_PROJECT_ID: kbtu-map-app
+    volumes:
+      - demo-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "${PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  demo-data:
