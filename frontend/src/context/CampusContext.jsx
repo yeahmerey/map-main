@@ -19,6 +19,7 @@ function describe(e) {
 export function CampusProvider({ children }) {
   const [floors, setFloors] = useState([]);
   const [staff, setStaff] = useState([]);
+  const [deans, setDeans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const retries = useRef(0);
@@ -32,6 +33,7 @@ export function CampusProvider({ children }) {
       retries.current = 0;
       setFloors(data.floors);
       setStaff(data.staff);
+      setDeans(data.deans || []);
       setError(null);
       setLoading(false);
     } catch (e) {
@@ -70,9 +72,14 @@ export function CampusProvider({ children }) {
 
   const value = useMemo(() => {
     const floor = (level) => floors.find((f) => f.level === level) ?? null;
+    const officeByShape = {};
+    for (const d of deans) for (const p of d.places) officeByShape[p.shapeId] ??= d;
     return {
       floors,
       staff,
+      deans,
+      /** Деканат, который находится в этом помещении (или null). */
+      officeIn: (shapeId) => officeByShape[shapeId] ?? null,
       loading,
       error,
       retry,
@@ -97,7 +104,7 @@ export function CampusProvider({ children }) {
         await load();
       },
     };
-  }, [floors, staff, loading, error, retry, load]);
+  }, [floors, staff, deans, loading, error, retry, load]);
 
   return <CampusContext.Provider value={value}>{children}</CampusContext.Provider>;
 }

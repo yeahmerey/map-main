@@ -4,19 +4,21 @@ from fastapi import APIRouter, Depends
 
 from ..core.errors import BadRequest
 from ..core.security import AuthUser
-from ..schemas.campus import CampusData, FloorMap, Staff
+from ..schemas.campus import CampusOut, FloorMap, Staff
 from ..schemas.navigation import FloorCheckOut
 from ..services.campus_service import get_repository
+from ..services.deans import resolve as resolve_deans
 from ..services.floor_check import check_floor
 from .deps import kbtu_user
 
 router = APIRouter(tags=["campus"])
 
 
-@router.get("/campus", response_model=CampusData)
+@router.get("/campus", response_model=CampusOut)
 async def get_campus(user: AuthUser = Depends(kbtu_user)):
-    """Все этажи (по возрастанию) и сотрудники."""
-    return await get_repository().load(user)
+    """Все этажи (по возрастанию), сотрудники и деканаты с кабинетами на карте."""
+    data = await get_repository().load(user)
+    return CampusOut(floors=data.floors, staff=data.staff, deans=resolve_deans(data.floors))
 
 
 @router.put("/floors/{level}", status_code=204)

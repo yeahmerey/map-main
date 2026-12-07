@@ -1,4 +1,6 @@
-import '@fontsource-variable/roboto';
+import '@fontsource-variable/onest';
+import '@fontsource/lora/cyrillic-500-italic.css';
+import '@fontsource/lora/latin-500-italic.css';
 import 'material-icons/iconfont/filled.css';
 import 'material-icons/iconfont/outlined.css';
 import './styles.css';

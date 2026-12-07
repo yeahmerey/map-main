@@ -62,7 +62,7 @@ frontend/src/
 
 API (всё под `/api`): `GET /config`, `POST /me`, `GET /campus`, `PUT /floors/{level}`,
 `POST /floors/import-seed`, `POST /floors/check`, `PUT|DELETE /staff/{id}`, `POST /route`,
-`GET /search`, `GET /users`, `PATCH /users/{uid}`, `GET /health`. Документация: http://localhost:8000/docs
+`GET /search`, `GET|PUT /history`, `GET /users`, `PATCH /users/{uid}`, `GET /health`. Документация: http://localhost:8000/docs
 при запуске backend для разработки.
 
 ## Firebase
@@ -76,11 +76,22 @@ API (всё под `/api`): `GET /config`, `POST /me`, `GET /campus`, `PUT /floo
 - Модель данных не изменилась:
   - `floors/L{n}` — этаж целиком: фигуры (`shapes`), точки (`nodes`), связи (`edges`);
   - `staff/{id}` — сотрудник и `roomId` его кабинета;
-  - `users/{uid}` — профиль и роль (`student` / `admin`).
+  - `users/{uid}` — профиль и роль (`student` / `admin`);
+  - `recentRoutes/{uid}` — последние 10 маршрутов пользователя (`items`: откуда, куда, время).
+    Доступ — только у самого пользователя. Пока правила с этим блоком не опубликованы,
+    история хранится в браузере, а после публикации сама переносится в Firestore.
 - Опубликовать правила: `firebase deploy --only firestore:rules` (или Firestore → Rules в консоли).
 - **Первый администратор:** зарегистрируйтесь и подтвердите почту, затем в консоли Firestore:
   `users` → ваш документ → `role` = `admin`. Дальше админов назначают из приложения.
 - Если в базе нет планов: Профиль → Админ-панель → «Восстановить исходные планы KBTU».
+
+## Деканаты
+
+Контакты деканатов (телефон, почта, Instagram, номера кабинетов) лежат в
+`backend/app/migration/seed/deans.json`. Кабинет привязывается к карте **по номеру**, поэтому поиск
+«ШИТиИ», «деканат шитии» и «264» открывает одно и то же место с контактами. Если деканат переехал,
+поменяйте номер в `rooms` и перезапустите backend. Деканат без кабинета на карте (`rooms: []`,
+есть `address`) показывается в поиске с адресом и контактами.
 
 ## Стартовые планы этажей
 

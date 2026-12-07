@@ -114,6 +114,11 @@ class LocalCampusRepository(CampusRepository):
         self._staff: list[Staff] = []
         self._lock = asyncio.Lock()
 
+    @property
+    def store(self) -> LocalStore:
+        """Та же база SQLite — в ней же хранится история маршрутов демо-режима."""
+        return self._store
+
     def _ensure_loaded(self) -> None:
         if self._floors is not None:
             return

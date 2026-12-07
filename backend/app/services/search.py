@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass
 
-from ..schemas.campus import FloorMap, MapShape, PlaceCategory, Staff
+from ..schemas.campus import DeanOffice, FloorMap, MapShape, PlaceCategory, Staff
 from .dart_sort import dart_sort
 
 _SEP = re.compile(r"[\s\-–—.,№#]+")
@@ -62,10 +62,19 @@ class SearchHit:
     shape: MapShape
     score: float
     staff: Staff | None = None
+    office: DeanOffice | None = None  # кабинет — деканат из справочника
+
+    @property
+    def category(self) -> PlaceCategory:
+        return PlaceCategory.dean if self.office is not None and self.staff is None else self.shape.category
 
     @property
     def title(self) -> str:
-        return self.staff.fullName if self.staff else self.shape.title
+        if self.staff:
+            return self.staff.fullName
+        if self.office is not None:
+            return f"{self.office.title} · {self.shape.number}" if self.shape.number else self.office.title
+        return self.shape.title
 
     @property
     def subtitle(self) -> str:
@@ -73,6 +82,8 @@ class SearchHit:
         if self.staff is not None:
             parts = ([self.staff.position] if self.staff.position else []) + [self.shape.title, floor]
             return " · ".join(parts)
+        if self.office is not None:
+            return " · ".join([p for p in (self.office.name, floor) if p])
         parts = []
         if self.shape.name and not self.shape.number:
             parts.append(self.shape.category.label)
@@ -86,10 +97,23 @@ def _cmp(x: float, y: float) -> int:
     return (x > y) - (x < y)
 
 
+def _office_score(o: DeanOffice, q: str) -> float:
+    """Совпадение запроса с деканатом: «ШИТиИ», «деканат шитии», «школа информационных…»."""
+    short = normalize(o.short)
+    return max(
+        _match(short, q) * 1.3,
+        _match(normalize(o.title), q) * 1.2,
+        _match(normalize(o.name), q),
+        _match(normalize(f"деканат {o.name}"), q) * 0.9,
+    )
+
+
 class CampusSearch:
-    def __init__(self, floors: list[FloorMap], staff: list[Staff]):
+    def __init__(self, floors: list[FloorMap], staff: list[Staff], offices: dict[str, DeanOffice] | None = None):
         self.floors = floors
         self.staff = staff
+        # ID помещения → деканат (services/deans.py)
+        self.offices = offices or {}
 
     def search(self, query: str, limit: int = 40) -> list[SearchHit]:
         q = normalize(query)
@@ -105,8 +129,12 @@ class CampusSearch:
                     max(_match(normalize(s.name), q), _match(normalize(s.description), q) * 0.8),
                 )
                 score = max(score, _match(normalize(s.category.label), q) * 0.7)
+                office = self.offices.get(s.id)
+                if office is not None:
+                    # кабинет деканата находится и по номеру, и по названию школы — это одно и то же место
+                    score = max(score, _office_score(office, q))
                 if score > 0:
-                    hits.append(SearchHit(level=f.level, shape=s, score=score))
+                    hits.append(SearchHit(level=f.level, shape=s, score=score, office=office))
         for p in self.staff:
             loc = shape_by_id.get(p.roomId) if p.roomId is not None else None
             if loc is None:
@@ -129,4 +157,9 @@ class CampusSearch:
 
     def by_category(self, c: PlaceCategory) -> list[SearchHit]:
         """Все места указанной категории (быстрые кнопки «Туалет», «Столовая»…)."""
-        return [SearchHit(level=f.level, shape=s, score=1) for f in self.floors for s in f.rooms if s.category.matches(c)]
+        return [
+            SearchHit(level=f.level, shape=s, score=1, office=self.offices.get(s.id))
+            for f in self.floors
+            for s in f.rooms
+            if s.category.matches(c) or (c == PlaceCategory.dean and s.id in self.offices)
+        ]

@@ -7,6 +7,8 @@ const MIN_SCALE = 0.1;
 const MAX_SCALE = 8;
 const BOUNDARY = 800;
 const TAP_SLOP = 10;
+// keepInView: сколько пикселей пустого места можно оставить у края карты
+const EDGE = 24;
 
 // Curves.easeInOut = cubic-bezier(0.42, 0, 0.58, 1)
 function easeInOut(t) {
@@ -36,9 +38,10 @@ function contentBounds(floor) {
  * Масштабируемая карта одного этажа (как InteractiveViewer + CustomPaint).
  * ref: { focus(rect, exact), fitAll() }. Редактор получает «сырые» события указателя
  * в координатах холста: onPointerDown / onPointerMove / onPointerUp ({x, y, clientX, clientY}).
+ * keepInView — план нельзя утащить за край окна карты (и под боковую панель), а сильно уменьшить нельзя.
  */
 export const MapView = forwardRef(function MapView(
-  { floor, overlay, onTap, panEnabled = true, background, onPointerDown, onPointerMove, onPointerUp, padding = 0 },
+  { floor, overlay, onTap, panEnabled = true, background, onPointerDown, onPointerMove, onPointerUp, padding = 0, keepInView = false },
   ref,
 ) {
   const hostRef = useRef(null);
@@ -52,6 +55,8 @@ export const MapView = forwardRef(function MapView(
   const [dark, setDark] = useState(isDark());
   const floorRef = useRef(floor);
   floorRef.current = floor;
+  const keepRef = useRef(keepInView);
+  keepRef.current = keepInView;
 
   useEffect(() => onDarkChange(setDark), []);
 
@@ -106,8 +111,44 @@ export const MapView = forwardRef(function MapView(
     fitIfNeeded();
   }, [floor.level, fitIfNeeded]);
 
+  /** Ограничить сдвиг и масштаб (см. keepInView). */
+  const clamp = useCallback(
+    (next) => {
+      const { w, h } = sizeRef.current;
+      const f = floorRef.current;
+      let s = Math.min(Math.max(next.s, MIN_SCALE), MAX_SCALE);
+      let { tx, ty } = next;
+      if (keepRef.current && w && h) {
+        const b = contentBounds(f);
+        const bw = b.r - b.l, bh = b.b - b.t;
+        // меньше, чем «весь план в окне» × 0.6, не уменьшаем
+        const fit = Math.min((w - 2 * EDGE) / bw, (h - 2 * EDGE) / bh);
+        if (s < fit * 0.6) {
+          const k = (fit * 0.6) / s;
+          // уменьшение упёрлось в предел — держим центр окна на месте
+          tx = w / 2 - (w / 2 - tx) * k;
+          ty = h / 2 - (h / 2 - ty) * k;
+          s = fit * 0.6;
+        }
+        // План помещается — целиком внутри окна; не помещается — без пустоты больше EDGE у краёв.
+        const lo = (size, from, to) => Math.min(EDGE - from * s, size - EDGE - to * s);
+        const hi = (size, from, to) => Math.max(EDGE - from * s, size - EDGE - to * s);
+        tx = Math.min(Math.max(tx, lo(w, b.l, b.r)), hi(w, b.l, b.r));
+        ty = Math.min(Math.max(ty, lo(h, b.t, b.b)), hi(h, b.t, b.b));
+        return { s, tx, ty };
+      }
+      // видимая область не уходит дальше BOUNDARY от плана (если она меньше границы)
+      const minX = -BOUNDARY, maxX = f.width + BOUNDARY, minY = -BOUNDARY, maxY = f.height + BOUNDARY;
+      if (w / s <= maxX - minX) tx = Math.min(Math.max(tx, w - maxX * s), -minX * s);
+      if (h / s <= maxY - minY) ty = Math.min(Math.max(ty, h - maxY * s), -minY * s);
+      return { s, tx, ty };
+    },
+    [],
+  );
+
   const animateTo = useCallback(
-    (target) => {
+    (rawTarget) => {
+      const target = clamp(rawTarget);
       cancelAnimationFrame(anim.current);
       const from = mRef.current;
       const t0 = performance.now();
@@ -123,7 +164,7 @@ export const MapView = forwardRef(function MapView(
       };
       anim.current = requestAnimationFrame(step);
     },
-    [setMatrix],
+    [setMatrix, clamp],
   );
 
   useImperativeHandle(
@@ -156,18 +197,6 @@ export const MapView = forwardRef(function MapView(
     const r = hostRef.current.getBoundingClientRect();
     const { s, tx, ty } = mRef.current;
     return [(clientX - r.left - tx) / s, (clientY - r.top - ty) / s];
-  };
-
-  const clamp = (next) => {
-    const { w, h } = sizeRef.current;
-    const f = floorRef.current;
-    const s = Math.min(Math.max(next.s, MIN_SCALE), MAX_SCALE);
-    let { tx, ty } = next;
-    // видимая область не уходит дальше BOUNDARY от плана (если она меньше границы)
-    const minX = -BOUNDARY, maxX = f.width + BOUNDARY, minY = -BOUNDARY, maxY = f.height + BOUNDARY;
-    if (w / s <= maxX - minX) tx = Math.min(Math.max(tx, w - maxX * s), -minX * s);
-    if (h / s <= maxY - minY) ty = Math.min(Math.max(ty, h - maxY * s), -minY * s);
-    return { s, tx, ty };
   };
 
   const zoomAt = (clientX, clientY, factor, base = mRef.current) => {

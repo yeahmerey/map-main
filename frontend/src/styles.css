@@ -1,11 +1,25 @@
-/* Campus Tap — стили в духе Material 3. Цвета: CSS-переменные --md-* (services/theme.js). */
+/* Campus Tap — стили. Цвета: CSS-переменные --md-* (services/theme.js). */
 
 :root {
-  --font: 'Roboto Variable', Roboto, Arial, sans-serif;
-  --e1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
-  --e3: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
-  --e4: 0 2px 3px rgba(0, 0, 0, 0.3), 0 6px 10px 4px rgba(0, 0, 0, 0.15);
-  --e6: 0 4px 4px rgba(0, 0, 0, 0.3), 0 8px 12px 6px rgba(0, 0, 0, 0.15);
+  --font: 'Onest Variable', Arial, sans-serif;
+  --serif: 'Lora', Georgia, serif;
+  --line: var(--md-outline-variant);
+  --e1: 0 1px 2px rgba(22, 21, 27, 0.05);
+  --e3: 0 1px 2px rgba(22, 21, 27, 0.05), 0 6px 20px -8px rgba(22, 21, 27, 0.14);
+  --e4: 0 1px 2px rgba(22, 21, 27, 0.05), 0 10px 28px -10px rgba(22, 21, 27, 0.18);
+  --e6: 0 1px 2px rgba(22, 21, 27, 0.06), 0 24px 48px -20px rgba(22, 21, 27, 0.22);
+  --dots: radial-gradient(color-mix(in srgb, var(--md-on-surface) 9%, transparent) 1px, transparent 1.2px);
+}
+:root[data-theme='dark'] {
+  --e3: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  --e4: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 12px 32px -10px rgba(0, 0, 0, 0.65);
+  --e6: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+}
+/* плавная смена темы (только цвета, без анимации раскладки) */
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, fill 220ms ease, stroke 220ms ease !important;
 }
 
 * {
@@ -24,7 +38,7 @@ body {
   font-family: var(--font);
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: 0.25px;
+  letter-spacing: 0;
   color: var(--md-on-surface);
   background: var(--md-surface);
   -webkit-font-smoothing: antialiased;
@@ -123,26 +137,26 @@ button {
 .title-large {
   font-size: 22px;
   line-height: 28px;
-  letter-spacing: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .title-medium {
   font-size: 16px;
   line-height: 24px;
-  font-weight: 500;
-  letter-spacing: 0.15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .title-small {
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
-  letter-spacing: 0.1px;
+  font-weight: 600;
 }
 .headline-small {
   font-size: 24px;
   line-height: 32px;
-  font-weight: 400;
+  font-weight: 700;
   margin: 16px 0 8px;
-  letter-spacing: 0;
+  letter-spacing: -0.025em;
 }
 .center-fill {
   height: 100%;
@@ -194,17 +208,16 @@ button {
   justify-content: center;
   gap: 8px;
   min-height: 40px;
-  padding: 0 24px;
-  border: none;
-  border-radius: 20px;
-  font-size: 14px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 14.5px;
   font-weight: 500;
-  letter-spacing: 0.1px;
   line-height: 20px;
   background: transparent;
   overflow: hidden;
   flex: none;
-  transition: box-shadow 150ms;
+  transition: box-shadow 150ms, background 150ms, border-color 150ms;
 }
 .btn::after {
   content: '';
@@ -222,11 +235,18 @@ button {
 }
 .btn:disabled::after { opacity: 0; }
 .btn.with-icon {
-  padding: 0 24px 0 16px;
+  padding: 0 20px 0 14px;
 }
 .btn-filled {
   background: var(--md-primary);
   color: var(--md-on-primary);
+  border-color: color-mix(in srgb, var(--md-primary) 70%, #000);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.btn-filled:disabled,
+.btn-tonal:disabled {
+  border-color: transparent;
+  box-shadow: none;
 }
 .btn-filled:disabled,
 .btn-tonal:disabled {
@@ -238,8 +258,12 @@ button {
   color: var(--md-on-secondary-container);
 }
 .btn-outlined {
-  color: var(--md-primary);
+  color: var(--md-on-surface);
+  background: var(--md-surface);
   border: 1px solid var(--md-outline);
+}
+.btn-outlined:hover {
+  border-color: var(--md-on-surface-variant);
 }
 .btn-text {
   color: var(--md-primary);
@@ -294,7 +318,7 @@ button {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: none;
+  border: 1px solid var(--line);
   background: var(--md-surface);
   box-shadow: var(--e3);
   display: inline-flex;
@@ -311,15 +335,14 @@ button {
   padding: 0 20px 0 16px;
   border: none;
   border-radius: 16px;
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-  box-shadow: var(--e3);
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
+  box-shadow: var(--e4);
   display: inline-flex;
   align-items: center;
   gap: 12px;
   font-weight: 500;
-  font-size: 14px;
-  letter-spacing: 0.1px;
+  font-size: 14.5px;
 }
 
 /* ---------------------------------------------------------------- поля ввода */
@@ -334,24 +357,32 @@ button {
   align-items: center;
   min-height: 56px;
   border-radius: 14px;
-  background: var(--md-surface-container-highest);
+  background: var(--md-surface-container-low);
   color: var(--md-on-surface-variant);
-  border: none;
+  border: 1px solid var(--line);
   padding: 0;
   width: 100%;
   text-align: left;
+  transition: border-color 150ms, box-shadow 150ms, background 150ms;
 }
 .tf-plain .tf-box {
   background: transparent;
+  border-color: transparent;
+}
+.tf-box:hover {
+  border-color: var(--md-outline);
 }
 .tf-box:focus-within {
-  outline: 2px solid var(--md-primary);
-  outline-offset: -2px;
+  background: var(--md-surface);
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-primary) 14%, transparent);
 }
 .tf-error .tf-box:focus-within,
 .tf-error .tf-box {
-  outline: 2px solid var(--md-error);
-  outline-offset: -2px;
+  border-color: var(--md-error);
+}
+.tf-error .tf-box:focus-within {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-error) 12%, transparent);
 }
 .tf-prefix {
   margin-left: 12px;
@@ -373,7 +404,6 @@ button {
   color: var(--md-on-surface);
   font-size: 16px;
   line-height: 24px;
-  letter-spacing: 0.5px;
   padding: 16px 12px;
   resize: none;
 }
@@ -401,7 +431,6 @@ textarea.tf-input {
   top: 16px;
   font-size: 16px;
   line-height: 24px;
-  letter-spacing: 0.5px;
   color: var(--md-on-surface-variant);
   pointer-events: none;
   transform-origin: left top;
@@ -431,10 +460,9 @@ textarea.tf-input {
   margin-right: 12px;
 }
 .tf-support {
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 16px;
-  letter-spacing: 0.4px;
-  padding: 4px 16px 0;
+  padding: 6px 14px 0;
   color: var(--md-on-surface-variant);
 }
 .tf-support.is-error {
@@ -448,7 +476,6 @@ textarea.tf-input {
   outline: none;
   background: transparent;
   font-size: 16px;
-  letter-spacing: 0.5px;
   height: 48px;
 }
 
@@ -470,10 +497,11 @@ textarea.tf-input {
 .menu {
   position: absolute;
   z-index: 50;
-  background: var(--md-surface-container);
-  border-radius: 4px;
-  box-shadow: var(--e3);
-  padding: 8px 0;
+  background: var(--md-surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--e4);
+  padding: 6px;
   max-height: 320px;
   overflow-y: auto;
 }
@@ -482,7 +510,7 @@ textarea.tf-input {
   left: 0;
   right: 0;
   top: 100%;
-  margin-top: 2px;
+  margin-top: 6px;
 }
 .popup-menu {
   right: 0;
@@ -494,9 +522,10 @@ textarea.tf-input {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 10px;
   border: none;
+  border-radius: 9px;
   background: transparent;
   text-align: left;
   font-size: 14px;
@@ -504,7 +533,7 @@ textarea.tf-input {
 }
 .menu-item:hover,
 .menu-item.active {
-  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+  background: var(--md-surface-container);
 }
 
 /* ---------------------------------------------------------------- списки */
@@ -529,10 +558,10 @@ textarea.tf-input {
   cursor: pointer;
 }
 .list-tile.clickable:hover {
-  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+  background: color-mix(in srgb, var(--md-on-surface) 4%, transparent);
 }
 .list-tile.clickable:focus-visible {
-  background: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+  background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
 }
 .list-tile.disabled {
   opacity: 0.38;
@@ -548,15 +577,14 @@ textarea.tf-input {
   min-width: 0;
 }
 .lt-title {
-  font-size: 16px;
+  font-size: 15.5px;
   line-height: 24px;
-  letter-spacing: 0.5px;
+  font-weight: 500;
   color: var(--md-on-surface);
 }
 .lt-subtitle {
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: 0.25px;
   color: var(--md-on-surface-variant);
 }
 .lt-trailing {
@@ -567,15 +595,19 @@ textarea.tf-input {
 }
 .list-header,
 .section-title {
-  padding: 16px 16px 4px;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.1px;
+  padding: 18px 16px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--md-on-surface-variant);
 }
 .section-title {
   padding: 8px 16px 4px;
-  font-size: 16px;
-  letter-spacing: 0.15px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--md-on-surface);
 }
 .avatar {
   border-radius: 50%;
@@ -585,14 +617,16 @@ textarea.tf-input {
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   flex: none;
 }
 .floor-badge {
   padding: 4px 10px;
-  border-radius: 20px;
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  border-radius: 999px;
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline);
+  color: var(--md-on-surface);
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -617,32 +651,33 @@ textarea.tf-input {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  padding: 0 16px 0 8px;
-  border-radius: 8px;
-  border: 1px solid var(--md-outline-variant);
-  background: transparent;
-  color: var(--md-on-surface-variant);
+  height: 34px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--md-outline);
+  background: var(--md-surface);
+  color: var(--md-on-surface);
   font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.1px;
 }
 .chip:not(:has(.icon)) {
-  padding: 0 16px;
+  padding: 0 14px;
 }
 .chip:hover {
-  background: color-mix(in srgb, var(--md-on-surface-variant) 8%, transparent);
+  border-color: var(--md-on-surface-variant);
 }
 .chip.selected {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
-  border-color: transparent;
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
+  border-color: var(--md-secondary);
 }
 
 .segmented {
   display: flex;
-  border: 1px solid var(--md-outline);
-  border-radius: 20px;
+  gap: 2px;
+  padding: 3px;
+  background: var(--md-surface-container);
+  border-radius: 14px;
   overflow: hidden;
 }
 .segment {
@@ -651,17 +686,17 @@ textarea.tf-input {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 40px;
+  height: 36px;
   border: none;
+  border-radius: 11px;
   background: transparent;
+  color: var(--md-on-surface-variant);
   font-weight: 500;
 }
-.segment + .segment {
-  border-left: 1px solid var(--md-outline);
-}
 .segment.selected {
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  box-shadow: 0 1px 3px rgba(22, 21, 27, 0.12);
 }
 
 .switch {
@@ -753,31 +788,35 @@ textarea.tf-input {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.54);
+  background: rgba(22, 21, 27, 0.42);
+  backdrop-filter: blur(2px);
   animation: fade 150ms ease;
 }
 .overlay.transparent {
   background: transparent;
+  backdrop-filter: none;
 }
 .overlay-sheet {
   align-items: flex-end;
 }
 .dialog {
-  background: var(--md-surface-container-high);
-  border-radius: 28px;
+  background: var(--md-surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
   padding: 24px;
   min-width: 280px;
   max-width: min(560px, calc(100vw - 80px));
   max-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
-  box-shadow: var(--e3);
+  box-shadow: var(--e6);
 }
 .dialog-title {
-  margin: 0 0 16px;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 400;
+  margin: 0 0 14px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 .dialog-content {
   color: var(--md-on-surface-variant);
@@ -799,26 +838,27 @@ textarea.tf-input {
   max-width: 640px;
   max-height: calc(100vh - 56px);
   overflow-y: auto;
-  background: var(--md-surface-container-low);
-  border-radius: 28px 28px 0 0;
+  background: var(--md-surface);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
   box-shadow: var(--e1);
   padding-bottom: env(safe-area-inset-bottom);
   animation: slide-up 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 .overlay.transparent .sheet {
-  box-shadow: var(--e3);
+  box-shadow: var(--e6);
 }
 @keyframes slide-up {
   from { transform: translateY(40px); opacity: 0.6; }
   to { transform: none; opacity: 1; }
 }
 .sheet-handle {
-  width: 32px;
+  width: 36px;
   height: 4px;
   border-radius: 2px;
-  background: var(--md-on-surface-variant);
-  opacity: 0.4;
-  margin: 22px auto 16px;
+  background: var(--md-outline);
+  margin: 12px auto 14px;
 }
 .sheet-list {
   padding-bottom: 8px;
@@ -831,20 +871,23 @@ textarea.tf-input {
 }
 .snackbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
   z-index: 200;
+  border-radius: 14px;
   background: var(--md-inverse-surface);
   color: var(--md-inverse-on-surface);
-  padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  padding: 13px 18px;
   font-size: 14px;
-  box-shadow: var(--e3);
-  animation: snack 200ms ease;
+  box-shadow: var(--e6);
+  animation: snack 220ms cubic-bezier(0.2, 0, 0, 1);
 }
 @keyframes snack {
-  from { transform: translateY(100%); }
-  to { transform: none; }
+  from { transform: translate(-50%, 12px); opacity: 0; }
+  to { transform: translateX(-50%); opacity: 1; }
 }
 
 /* ---------------------------------------------------------------- страницы */
@@ -864,14 +907,17 @@ textarea.tf-input {
   height: 64px;
   padding: 0 4px;
   background: var(--md-surface);
+  border-bottom: 1px solid var(--line);
   flex: none;
   gap: 4px;
 }
 .appbar-title {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   padding-left: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -900,14 +946,42 @@ textarea.tf-input {
   overflow-y: auto;
   display: flex;
   padding: 24px;
+  background:
+    radial-gradient(42rem 28rem at 12% 8%, color-mix(in srgb, var(--md-primary) 13%, transparent), transparent 70%),
+    radial-gradient(36rem 26rem at 92% 22%, color-mix(in srgb, var(--md-tertiary) 10%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at 60% 105%, color-mix(in srgb, #5AA9E6 10%, transparent), transparent 70%),
+    var(--md-surface);
+}
+.auth-page::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: var(--dots);
+  background-size: 22px 22px;
+  pointer-events: none;
 }
 .auth-form {
+  position: relative;
   margin: auto;
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 36px 32px 28px;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--md-surface) 88%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--e6);
+}
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 16px;
+  }
+  .auth-form {
+    padding: 28px 20px 20px;
+  }
 }
 .auth-form > .h24,
 .auth-form > .h20,
@@ -915,12 +989,12 @@ textarea.tf-input {
   margin: -12px 0 0;
 }
 .logo {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 8px;
-  border-radius: 22px;
-  background: var(--md-primary);
-  color: var(--md-on-primary);
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 10px;
+  border-radius: 18px;
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -928,22 +1002,29 @@ textarea.tf-input {
 .app-title {
   margin: 0;
   text-align: center;
-  font-size: 28px;
-  line-height: 36px;
-  font-weight: 800;
-  letter-spacing: 0;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.app-title em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--md-primary);
 }
 .demo-note {
   margin-top: 4px;
-  padding: 12px;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: var(--md-tertiary-container);
   color: var(--md-on-tertiary-container);
   font-size: 13px;
 }
 .note-box {
-  padding: 12px;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: var(--md-surface-container-highest);
   color: var(--md-on-surface-variant);
   font-size: 13px;
@@ -980,7 +1061,7 @@ textarea.tf-input {
   position: relative;
   width: 100%;
   height: 100%;
-  background: var(--md-surface-container-low);
+  background: var(--dots) 0 0 / 22px 22px, var(--md-surface-container-low);
   overflow: hidden;
 }
 .map-page {
@@ -1036,8 +1117,9 @@ textarea.tf-input {
 
 .floor-selector {
   height: 48px;
-  border-radius: 28px;
+  border-radius: 16px;
   background: var(--md-surface);
+  border: 1px solid var(--line);
   box-shadow: var(--e3);
   overflow: hidden;
 }
@@ -1045,19 +1127,19 @@ textarea.tf-input {
   height: 100%;
   display: flex;
   overflow-x: auto;
-  padding: 4px;
+  padding: 3px;
   scrollbar-width: none;
 }
 .floor-item {
-  width: 44px;
-  margin: 0 2px;
+  width: 42px;
+  margin: 0 1px;
   flex: none;
   border: none;
-  border-radius: 20px;
+  border-radius: 12px;
   background: transparent;
   color: var(--md-on-surface);
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   transition: background 150ms;
   display: flex;
   align-items: center;
@@ -1067,8 +1149,8 @@ textarea.tf-input {
   background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);
 }
 .floor-item.active {
-  background: var(--md-primary);
-  color: var(--md-on-primary);
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
 }
 .floor-num {
   position: relative;
@@ -1085,14 +1167,14 @@ textarea.tf-input {
   background: var(--md-primary);
 }
 .floor-item.active .floor-dot {
-  background: var(--md-on-primary);
+  background: var(--md-inverse-primary);
 }
 
 .search-bar {
   width: 100%;
   height: 56px;
-  border: none;
-  border-radius: 28px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
   background: var(--md-surface);
   box-shadow: var(--e4);
   display: flex;
@@ -1106,6 +1188,7 @@ textarea.tf-input {
 
 .panel {
   background: var(--md-surface);
+  border: 1px solid var(--line);
   border-radius: 24px;
   box-shadow: var(--e6);
   overflow: hidden;
@@ -1164,9 +1247,9 @@ textarea.tf-input {
   align-items: center;
   gap: 8px;
   padding: 10px;
-  border-radius: 16px;
-  background: var(--md-surface-container-highest);
-  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--md-surface-container);
+  border: 1px solid transparent;
   min-width: 0;
 }
 .route-option.selected {
@@ -1178,7 +1261,7 @@ textarea.tf-input {
 }
 .step-card {
   padding: 10px 8px 8px 12px;
-  border-radius: 16px;
+  border-radius: 14px;
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
 }
@@ -1204,7 +1287,7 @@ textarea.tf-input {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  background: var(--md-surface-container-low);
+  background: var(--dots) 0 0 / 22px 22px, var(--md-surface-container-low);
 }
 .editor .map-view {
   cursor: crosshair;
@@ -1223,7 +1306,7 @@ textarea.tf-input {
   display: flex;
   overflow-x: auto;
   background: var(--md-surface);
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+  border-top: 1px solid var(--line);
   scrollbar-width: thin;
 }
 .tool {
@@ -1231,7 +1314,7 @@ textarea.tf-input {
   margin: 0 2px;
   flex: none;
   border: none;
-  border-radius: 14px;
+  border-radius: 12px;
   background: transparent;
   color: var(--md-on-surface-variant);
   display: flex;
@@ -1248,4 +1331,232 @@ textarea.tf-input {
 .tool.active {
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
+}
+
+/* ---------------------------------------------------------------- деканаты */
+.dean-contacts {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--md-surface-container-low);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dean-school {
+  font-weight: 600;
+}
+.dean-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 20px;
+}
+.dean-row > .icon {
+  color: var(--md-on-surface-variant);
+  margin-top: 1px;
+}
+.dean-contacts a {
+  color: var(--md-primary);
+  text-decoration: none;
+  word-break: break-all;
+}
+.dean-contacts a:hover {
+  text-decoration: underline;
+}
+.off-map-office {
+  padding: 0 16px 12px 72px;
+}
+.off-map-office .dean-contacts {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------- «Откуда / Куда» и история */
+.side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.side-stack .planner {
+  min-height: 0;
+  max-height: none;
+}
+.planner-head {
+  padding: 16px 18px 8px;
+}
+.planner-fields {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 8px 0 14px;
+}
+.planner-field {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--line);
+}
+.planner-field:hover {
+  border-color: var(--md-outline);
+}
+.planner-field .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+.planner-field-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+}
+.planner-sep {
+  height: 6px;
+}
+.planner-recent-head {
+  margin-top: 8px;
+  padding-right: 8px;
+}
+.planner-clear {
+  min-height: 32px;
+  font-size: 13px;
+}
+.planner-empty {
+  padding: 4px 18px 18px;
+  color: var(--md-on-surface-variant);
+  font-size: 13.5px;
+}
+.planner-recent {
+  padding: 0 8px 8px;
+}
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px 8px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  outline: none;
+}
+.recent-row:hover,
+.recent-row:focus-visible {
+  background: var(--md-surface-container);
+}
+.recent-pair {
+  font-weight: 600;
+  font-size: 15px;
+}
+.recent-arrow {
+  color: var(--md-primary);
+  margin: 0 2px;
+}
+.recent-sub {
+  font-size: 12.5px;
+  color: var(--md-on-surface-variant);
+}
+.recent-remove {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.recent-row:hover .recent-remove,
+.recent-remove:focus-visible {
+  opacity: 1;
+}
+.recent-remove:hover {
+  background: var(--md-surface-container-high);
+}
+@media (hover: none) {
+  .recent-remove {
+    opacity: 1;
+  }
+}
+.side-stack .planner .panel-scroll { min-height: 0; }
+
+/* ---------------------------------------------------------------- недавние маршруты на телефоне */
+.narrow-idle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.recent-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 0;
+  margin: 0 -2px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.recent-chips::-webkit-scrollbar {
+  display: none;
+}
+.recent-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  box-shadow: var(--e3);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+.recent-chip > .icon {
+  color: var(--md-on-surface-variant);
+}
+.recent-chip:active {
+  background: var(--md-surface-container);
+}
+.search-page .planner-recent {
+  padding: 0 8px 4px;
+}
+
+/* ---------------------------------------------------------------- выбор темы */
+.profile-theme {
+  padding: 8px 16px 12px;
+}
+.profile-theme-title {
+  min-height: 40px;
+  margin-bottom: 6px;
+}
+.theme-switch .segment {
+  font-size: 13.5px;
+  gap: 6px;
+}
+.auth-theme {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 2;
+  background: var(--md-surface);
+  border: 1px solid var(--line);
+}
+:root[data-theme='dark'] .segment.selected {
+  background: var(--md-surface-container-highest);
+  box-shadow: none;
 }

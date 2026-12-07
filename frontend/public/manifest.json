@@ -4,7 +4,7 @@
   "start_url": ".",
   "display": "standalone",
   "background_color": "#FFFFFF",
-  "theme_color": "#1E4FA3",
+  "theme_color": "#FFFFFF",
   "description": "Карта и навигация по корпусу КБТУ",
   "orientation": "any",
   "prefer_related_applications": false,

@@ -5,13 +5,15 @@ import { FloorSelector, RoundButton, SearchBar } from '../components/map/MapWidg
 import { PlaceCard } from '../components/map/PlaceCard';
 import { ProfileSheet } from '../components/map/ProfileSheet';
 import { RoutePanel } from '../components/map/RoutePanel';
+import { RecentChips, RoutePlanner } from '../components/map/RoutePlanner';
 import { FilledButton, TextButton, TonalButton } from '../components/ui/Buttons';
 import { CenterSpinner } from '../components/ui/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { useCampus } from '../context/CampusContext';
 import { useUi } from '../context/UiContext';
 import { api } from '../services/api';
-import { floorShape, hitShape, pointForShape, shapeBounds } from '../services/campus';
+import { floorNode, floorShape, hitShape, pointForShape, shapeBounds } from '../services/campus';
+import { fetchRecent, saveRecent, withRoute, withoutRoute } from '../services/recentRoutes';
 import { SearchPage } from './SearchPage';
 
 function useWide() {
@@ -43,6 +45,39 @@ export function MapPage() {
   const [collapsed, setCollapsed] = useState(false);
   const [step, setStep] = useState(0);
   const [searchReq, setSearchReq] = useState(null);
+  // «Откуда / Куда» в боковой панели и история маршрутов
+  const userId = auth.user?.uid;
+  const [planFrom, setPlanFrom] = useState(null);
+  const [planTo, setPlanTo] = useState(null);
+  const [recent, setRecent] = useState([]);
+  const recentRemote = useRef(false); // история на сервере (Firestore) или пока в браузере
+  const recentRef = useRef([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetchRecent(userId).then(({ items, remote }) => {
+        if (!alive) return;
+        recentRemote.current = remote;
+        recentRef.current = items;
+        setRecent(items);
+      });
+    load();
+    // история общая для всех устройств — обновляем, когда пользователь вернулся на вкладку
+    const onFocus = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', onFocus);
+    return () => {
+      alive = false;
+      document.removeEventListener('visibilitychange', onFocus);
+    };
+  }, [userId]);
+  const updateRecent = (fn) => {
+    const items = fn(recentRef.current);
+    recentRef.current = items;
+    setRecent(items);
+    saveRecent(userId, items, recentRemote.current).then((remote) => {
+      recentRemote.current = remote;
+    });
+  };
 
   const route = routes.length ? routes[Math.min(Math.max(routeIdx, 0), routes.length - 1)] : null;
   const routing = from != null && to != null;
@@ -64,7 +99,8 @@ export function MapPage() {
   };
 
   /** Открыть поиск; результат — выбранная точка или undefined. */
-  const search = (pickStart = false) => new Promise((resolve) => setSearchReq({ pickStart, resolve }));
+  const search = (pickStart = false, showRecent = false) =>
+    new Promise((resolve) => setSearchReq({ pickStart, showRecent, resolve }));
 
   const showPlace = (p) => {
     setSelected(p);
@@ -97,11 +133,13 @@ export function MapPage() {
       ui.snack('Маршрут не найден: эти места не связаны коридорами на карте. Администратор может добавить связь в редакторе.');
       return;
     }
+    updateRecent((list) => withRoute(list, frm, dst));
     focusSegment(rs[0].segments.find((s) => s.level === frm.level));
   };
 
   const openSearch = async () => {
-    const p = await search();
+    // на телефоне история маршрутов — в окне поиска (на компьютере она в боковой панели)
+    const p = await search(false, !wide);
     if (p) showPlace(p);
   };
 
@@ -129,6 +167,42 @@ export function MapPage() {
     setStep(s);
     setLevel(segs[s].level);
     focusSegment(segs[s]);
+  };
+
+  /** Точка из истории ещё есть на карте (помещение могли удалить в редакторе). */
+  const exists = (p) => {
+    const f = c.floor(p.level);
+    if (!f) return false;
+    return p.shapeId ? !!floorShape(f, p.shapeId) : !!(p.nodeId && floorNode(f, p.nodeId));
+  };
+
+  const openRecent = (r) => {
+    if (!exists(r.from) || !exists(r.to)) {
+      ui.snack('Этого места больше нет на карте — маршрут убран из истории');
+      updateRecent((list) => withoutRoute(list, r));
+      return;
+    }
+    build(r.from, r.to);
+  };
+
+  /** Выбрали точку в панели «Откуда / Куда»: если есть обе — сразу строим маршрут. */
+  const plan = (frm, dst) => {
+    if (frm && dst) {
+      setPlanFrom(null);
+      setPlanTo(null);
+      build(frm, dst);
+    } else {
+      setPlanFrom(frm);
+      setPlanTo(dst);
+      // показываем выбранную точку на карте, но карточку места не открываем — панель остаётся
+      const p = dst || frm;
+      if (p) {
+        setLevel(p.level);
+        const f = c.floor(p.level);
+        const sh = p.shapeId && f ? floorShape(f, p.shapeId) : null;
+        if (sh) focusLater(shapeBounds(sh));
+      }
+    }
   };
 
   const clearRoute = () => {
@@ -162,9 +236,9 @@ export function MapPage() {
     (p) => {
       if (routing || !floor) return;
       const s = hitShape(floor, p);
-      setSelected(s ? pointForShape(floor.level, s) : null);
+      setSelected(s ? pointForShape(floor.level, s, c.officeIn(s.id)) : null);
     },
-    [routing, floor],
+    [routing, floor, c],
   );
 
   const searchOverlay = searchReq && (
@@ -178,6 +252,17 @@ export function MapPage() {
         setSearchReq(null);
         searchReq.resolve(undefined);
       }}
+      recent={searchReq.showRecent ? recent : []}
+      onRoute={
+        searchReq.showRecent
+          ? (r) => {
+              setSearchReq(null);
+              searchReq.resolve(undefined);
+              openRecent(r);
+            }
+          : undefined
+      }
+      onRemoveRoute={(r) => updateRecent((list) => withoutRoute(list, r))}
     />
   );
 
@@ -197,7 +282,7 @@ export function MapPage() {
 
   const map = (
     <div className="map-area">
-      <MapView key={`map-${cur}`} ref={view} floor={floor} overlay={overlay} onTap={onTap} padding={8} />
+      <MapView key={`map-${cur}`} ref={view} floor={floor} overlay={overlay} onTap={onTap} padding={8} keepInView />
     </div>
   );
 
@@ -249,8 +334,34 @@ export function MapPage() {
       onRouteTo={() => routeTo(selected)}
       onRouteFrom={() => routeFrom(selected)}
     />
+  ) : wide ? (
+    <div className="side-stack" key="idle">
+      <SearchBar onClick={openSearch} />
+      <RoutePlanner
+        from={planFrom}
+        to={planTo}
+        recent={recent}
+        onPickFrom={async () => {
+          const p = await search(true);
+          if (p) plan(p, planTo);
+        }}
+        onPickTo={async () => {
+          const p = await search();
+          if (p) plan(planFrom, p);
+        }}
+        onClearFrom={() => setPlanFrom(null)}
+        onClearTo={() => setPlanTo(null)}
+        onSwap={() => plan(planTo, planFrom)}
+        onOpen={openRecent}
+        onRemove={(r) => updateRecent((list) => withoutRoute(list, r))}
+        onClearAll={() => updateRecent(() => [])}
+      />
+    </div>
   ) : (
-    <SearchBar key="search" onClick={openSearch} />
+    <div className="narrow-idle" key="search">
+      <RecentChips recent={recent} onOpen={openRecent} />
+      <SearchBar onClick={openSearch} />
+    </div>
   );
 
   // Карта и панели не перекрываются: на телефоне панель под картой,

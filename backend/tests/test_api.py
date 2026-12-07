@@ -88,3 +88,35 @@ def test_dart_sort_sorts():
         a = [rnd.randint(0, 9) for _ in range(n)]
         dart_sort(a, lambda x, y: (x > y) - (x < y))
         assert a == sorted(a)
+
+
+def test_dean_offices(client):
+    data = client.get("/api/campus").json()
+    site = next(d for d in data["deans"] if d["short"] == "ШИТиИ")
+    assert [p["number"] for p in site["places"]] == ["264"]
+    assert site["contacts"][0]["email"] == "site_1course@kbtu.kz"
+    # «ШИТиИ», «деканат шитии» и «264» ведут в один и тот же кабинет
+    by_name = client.get("/api/search", params={"q": "ШИТиИ"}).json()[0]
+    by_dean = client.get("/api/search", params={"q": "деканат шитии"}).json()[0]
+    by_room = client.get("/api/search", params={"q": "264"}).json()[0]
+    assert by_name["shapeId"] == by_dean["shapeId"] == by_room["shapeId"] == site["places"][0]["shapeId"]
+    assert by_room["title"] == "Деканат ШИТиИ · 264" and by_room["category"] == "dean"
+    # латинская A в справочнике совпадает с номером на карте
+    ise = next(d for d in data["deans"] if d["short"] == "МШЭ")
+    assert {p["number"] for p in ise["places"]} == {"400a", "403"}
+    deans = client.get("/api/search", params={"category": "dean"}).json()
+    assert {"Деканат ШИТиИ · 264", "Деканат БШ · 440"} <= {h["title"] for h in deans}
+
+
+def test_history(client):
+    assert client.get("/api/history").json() == {"items": []}
+
+    def item(a, b, at):
+        return {"from": {"level": 3, "shapeId": a, "title": a, "short": a}, "to": {"level": 4, "shapeId": b, "title": b, "short": b}, "at": at}
+
+    items = [item(f"s{i}", "t", i) for i in range(12)] + [item("s0", "t", 99)]
+    saved = client.put("/api/history", json={"items": items}).json()["items"]
+    # повторы убраны, осталось 10, порядок сохранён, поле называется from
+    assert len(saved) == 10 and saved[0]["from"]["shapeId"] == "s0" and saved[0]["at"] == 0
+    assert client.get("/api/history").json()["items"] == saved
+    assert client.put("/api/history", json={"items": []}).json() == {"items": []}

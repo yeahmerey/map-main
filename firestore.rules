@@ -41,5 +41,14 @@ service cloud.firestore {
                     || isAdmin();
       allow delete: if isAdmin();
     }
+
+    // История маршрутов: только свой документ, не больше 10 записей
+    match /recentRoutes/{uid} {
+      allow read, delete: if kbtu() && request.auth.uid == uid;
+      allow create, update: if kbtu() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 10;
+    }
   }
 }

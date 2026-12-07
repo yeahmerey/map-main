@@ -2,6 +2,7 @@
 
 from ..schemas.campus import CampusData, PlaceCategory
 from ..schemas.navigation import RouteOut, RoutePoint, RouteSegmentOut, SearchHitOut
+from .deans import office_by_shape
 from .pathfinder import CampusGraph, RouteMode, RouteResult
 from .search import CampusSearch, SearchHit
 
@@ -81,7 +82,7 @@ def _hit_out(h: SearchHit) -> SearchHitOut:
         level=h.level,
         shapeId=h.shape.id,
         staffId=h.staff.id if h.staff else None,
-        category=h.shape.category,
+        category=h.category,
         title=h.title,
         subtitle=h.subtitle,
         score=h.score,
@@ -89,8 +90,8 @@ def _hit_out(h: SearchHit) -> SearchHitOut:
 
 
 def search(data: CampusData, q: str, limit: int = 40) -> list[SearchHitOut]:
-    return [_hit_out(h) for h in CampusSearch(data.floors, data.staff).search(q, limit=limit)]
+    return [_hit_out(h) for h in CampusSearch(data.floors, data.staff, office_by_shape(data.floors)).search(q, limit=limit)]
 
 
 def by_category(data: CampusData, c: PlaceCategory) -> list[SearchHitOut]:
-    return [_hit_out(h) for h in CampusSearch(data.floors, data.staff).by_category(c)]
+    return [_hit_out(h) for h in CampusSearch(data.floors, data.staff, office_by_shape(data.floors)).by_category(c)]

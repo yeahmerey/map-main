@@ -276,3 +276,44 @@ class Staff(BaseModel):
 class CampusData(BaseModel):
     floors: list[FloorMap]
     staff: list[Staff]
+
+
+class DeanContact(BaseModel):
+    role: str = ""
+    email: str = ""
+
+
+class DeanPlace(BaseModel):
+    """Помещение деканата, найденное на карте по номеру."""
+
+    level: int
+    shapeId: str
+    number: str
+
+
+class DeanOffice(BaseModel):
+    """Деканат школы: контакты и номера кабинетов (справочник seed/deans.json)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: str
+    short: str
+    name: str = ""
+    rooms: list[str] = []
+    address: str = ""
+    phone: str = ""
+    ext: list[str] = []
+    contacts: list[DeanContact] = []
+    instagram: str = ""
+    # заполняется по текущим этажам: какие из rooms есть на карте
+    places: list[DeanPlace] = []
+
+    @property
+    def title(self) -> str:
+        return f"Деканат {self.short}"
+
+
+class CampusOut(CampusData):
+    """Ответ GET /api/campus: этажи, сотрудники и деканаты с привязкой к помещениям."""
+
+    deans: list[DeanOffice] = []

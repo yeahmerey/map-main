@@ -4,6 +4,7 @@ import { Icon } from '../components/ui/Icon';
 import { Spinner } from '../components/ui/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { useUi } from '../context/UiContext';
+import { ThemeToggleButton } from '../components/ui/ThemeSwitch';
 
 export function VerifyEmailPage() {
   const auth = useAuth();
@@ -46,6 +47,7 @@ export function VerifyEmailPage() {
 
   return (
     <div className="auth-page">
+      <ThemeToggleButton className="auth-theme" />
       <div className="auth-form">
         <div className="center-text">
           <Icon name="mark_email_unread" size={64} />

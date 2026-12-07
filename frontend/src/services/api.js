@@ -48,6 +48,9 @@ export const api = {
   search: (q, signal) => requestWithSignal(`/search?q=${encodeURIComponent(q)}`, signal),
   byCategory: (category, signal) => requestWithSignal(`/search?category=${encodeURIComponent(category)}`, signal),
 
+  history: () => request('GET', '/history'),
+  saveHistory: (items) => request('PUT', '/history', { items }),
+
   users: () => request('GET', '/users'),
   setRole: (uid, role) => request('PATCH', `/users/${encodeURIComponent(uid)}`, { role }),
 };

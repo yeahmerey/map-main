@@ -1,5 +1,5 @@
 // Ширина текста — для подбора размера подписей комнат (как TextPainter в прежнем приложении).
-export const FONT = '"Roboto Variable", Roboto, Arial, sans-serif';
+export const FONT = '"Onest Variable", Arial, sans-serif';
 
 let ctx = null;
 const cache = new Map();

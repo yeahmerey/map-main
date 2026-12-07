@@ -9,8 +9,8 @@ const CAMPUS_FOOTPRINT = { l: 58, t: 48, r: 1104, b: 1140 };
 const DEEP_ORANGE = '#FF5722';
 const RED = '#F44336';
 const GREEN = '#2E9D57';
-// высота строки текста Roboto относительно размера шрифта (как у TextPainter)
-const LINE = 1.172;
+// высота строки текста Onest относительно размера шрифта
+const LINE = 1.276;
 
 function IconGlyph({ icon, x, y, size, color }) {
   return (
@@ -158,8 +158,8 @@ function Pin({ p, letter, color }) {
  * showNodes, showEdges, selectedNodeId, draft, draftClosed }.
  */
 export const FloorLayer = memo(function FloorLayer({ floor, overlay, colors, dark }) {
-  const wall = dark ? '#E6E9EF' : '#1B1F27';
-  const floorFill = dark ? '#232832' : '#FFFFFF';
+  const wall = dark ? '#E9E7F0' : '#16151B';
+  const floorFill = dark ? '#1B1A21' : '#FFFFFF';
   const primary = colors.primary;
 
   // 1. Здание: сначала обводим каждую часть толстой стеной, потом заливаем полом —

@@ -3,6 +3,7 @@ import { PasswordChecklist } from '../components/auth/PasswordChecklist';
 import { FilledButton, IconButton, TextButton } from '../components/ui/Buttons';
 import { Icon } from '../components/ui/Icon';
 import { TextField } from '../components/ui/TextField';
+import { ThemeToggleButton } from '../components/ui/ThemeSwitch';
 import { useAuth } from '../context/AuthContext';
 import { useUi } from '../context/UiContext';
 import { AuthException } from '../services/authService';
@@ -63,6 +64,7 @@ export function LoginPage() {
 
   return (
     <div className="auth-page">
+      <ThemeToggleButton className="auth-theme" />
       <form
         className="auth-form"
         onSubmit={(e) => {
@@ -74,7 +76,9 @@ export function LoginPage() {
         <div className="logo">
           <Icon name="map" size={40} />
         </div>
-        <h1 className="app-title">Campus Tap</h1>
+        <h1 className="app-title">
+          Campus <em>Tap</em>
+        </h1>
         <div className="muted center-text">
           {register ? 'Регистрация по университетской почте' : 'Вход через аккаунт KBTU'}
         </div>

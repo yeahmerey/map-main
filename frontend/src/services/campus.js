@@ -156,12 +156,18 @@ export function hitShape(f, p, roomsOnly = true) {
 
 export const cloneFloor = (f) => JSON.parse(JSON.stringify(f));
 
-/** Точка маршрута для помещения. */
-export const pointForShape = (level, s) => ({
+/** Название помещения с учётом деканата: «Деканат ШИТиИ · 264». */
+export function placeTitle(s, office) {
+  if (!office) return shapeTitle(s);
+  return s.number ? `Деканат ${office.short} · ${s.number}` : `Деканат ${office.short}`;
+}
+
+/** Точка маршрута для помещения (office — деканат в этом помещении, если есть). */
+export const pointForShape = (level, s, office = null) => ({
   level,
   shapeId: s.id,
-  title: shapeTitle(s),
-  short: shapeLabel(s) || shapeTitle(s),
+  title: placeTitle(s, office),
+  short: shapeLabel(s) || placeTitle(s, office),
 });
 
 /** Входы в здание (для «Я у входа»), в порядке этажей и точек. */

@@ -1,9 +1,10 @@
 import { useCampus } from '../../context/CampusContext';
-import { categoryLabel, floorShape, shapeTitle } from '../../services/campus';
+import { categoryLabel, floorShape, placeTitle } from '../../services/campus';
 import { categoryIcon, categoryTint, withAlpha } from '../../services/categoryStyle';
 import { FilledButton, IconButton, OutlinedButton } from '../ui/Buttons';
 import { Avatar } from '../ui/ListTile';
 import { CatIcon, Icon } from '../ui/Icon';
+import { DeanContacts } from './DeanContacts';
 import { Panel } from './MapWidgets';
 
 /** Карточка помещения: тип, описание, кто там работает, кнопки маршрута. */
@@ -13,22 +14,25 @@ export function PlaceCard({ point, onClose, onRouteTo, onRouteFrom }) {
   const shape = f ? floorShape(f, point.shapeId) : null;
   if (!shape) return null;
   const staff = c.staffIn(shape.id);
-  const tint = categoryTint(shape.category);
+  const office = c.officeIn(shape.id);
+  const category = office ? 'dean' : shape.category;
+  const tint = categoryTint(category);
   return (
     <Panel>
       <div className="panel-scroll place-card">
         <div className="row gap-12">
           <Avatar bg={withAlpha(tint, 0.2)}>
-            <CatIcon icon={categoryIcon(shape.category)} color={tint} />
+            <CatIcon icon={categoryIcon(category)} color={tint} />
           </Avatar>
           <div className="grow">
-            <div className="title-large bold">{shapeTitle(shape)}</div>
+            <div className="title-large bold">{placeTitle(shape, office)}</div>
             <div className="muted">
-              {point.level} этаж · {categoryLabel(shape.category)}
+              {point.level} этаж · {categoryLabel(category)}
             </div>
           </div>
           <IconButton icon="close" onClick={onClose} title="Закрыть" />
         </div>
+        {office && <DeanContacts office={office} />}
         {shape.description && <div className="mt-10 body">{shape.description}</div>}
         {staff.length > 0 && (
           <div className="mt-10">

@@ -1,0 +1,136 @@
+{
+  "source": "Справочник первокурсника KBTU, стр. 9 — деканаты и контакты",
+  "offices": [
+    {
+      "id": "sepi",
+      "short": "ШЭиНГИ",
+      "name": "Школа энергетики и нефтегазовой индустрии",
+      "rooms": ["353", "356"],
+      "phone": "+7 727 357 42 42",
+      "ext": ["322"],
+      "contacts": [
+        {"role": "Декан", "email": "a.ismailov@kbtu.kz"},
+        {"role": "Главный менеджер", "email": "a.beisenbayeva@kbtu.kz"}
+      ],
+      "instagram": "kbtu_sepi"
+    },
+    {
+      "id": "sg",
+      "short": "ШГ",
+      "name": "Школа геологии",
+      "rooms": ["332A", "341"],
+      "phone": "+7 727 357 42 81",
+      "ext": ["444"],
+      "contacts": [
+        {"role": "Декан", "email": "a.akhmetzhanov@kbtu.kz"},
+        {"role": "Главный менеджер", "email": "g.ulkhanova@kbtu.kz"}
+      ],
+      "instagram": "kbtu_sg"
+    },
+    {
+      "id": "site",
+      "short": "ШИТиИ",
+      "name": "Школа информационных технологий и инженерии",
+      "rooms": ["264"],
+      "phone": "+7 727 357 42 42",
+      "ext": ["346", "348"],
+      "contacts": [
+        {"role": "Служба поддержки для студентов 1 г.о.", "email": "site_1course@kbtu.kz"}
+      ],
+      "instagram": "kbtu.site"
+    },
+    {
+      "id": "sam",
+      "short": "ШПМ",
+      "name": "Школа прикладной математики",
+      "rooms": ["317"],
+      "phone": "+7 727 357 42 42",
+      "ext": ["316", "318"],
+      "contacts": [
+        {"role": "Заместитель декана", "email": "u.balgimbaeva@kbtu.kz"},
+        {"role": "Менеджер", "email": "l.shylgaubayeva@kbtu.kz"}
+      ],
+      "instagram": "kbtu.sam"
+    },
+    {
+      "id": "sce",
+      "short": "ШХИ",
+      "name": "Школа химической инженерии",
+      "rooms": [],
+      "address": "Институт химических наук им. Бектурова, 112",
+      "phone": "+7 727 357 42 42",
+      "ext": ["491", "496"],
+      "contacts": [
+        {"role": "Декан", "email": "r.beissenov@kbtu.kz"},
+        {"role": "Главный менеджер", "email": "a.mashrapova@kbtu.kz"}
+      ],
+      "instagram": "kbtu_sce"
+    },
+    {
+      "id": "bs",
+      "short": "БШ",
+      "name": "Бизнес-школа",
+      "rooms": ["440", "457"],
+      "phone": "+7 727 357 42 42",
+      "ext": ["350", "358"],
+      "contacts": [
+        {"role": "Декан", "email": "e.mukashev@kbtu.kz"},
+        {"role": "Заместитель декана", "email": "a.yerdebayeva@kbtu.kz"},
+        {"role": "Менеджер", "email": "a.chalova@kbtu.kz"}
+      ],
+      "instagram": "kbtu.bs"
+    },
+    {
+      "id": "ise",
+      "short": "МШЭ",
+      "name": "Международная школа экономики",
+      "rooms": ["400A", "403"],
+      "phone": "+7 727 357 42 42",
+      "ext": ["355", "383"],
+      "contacts": [
+        {"role": "Декан", "email": "a.bisembaev@kbtu.kz"},
+        {"role": "Заместитель декана", "email": "d.bisenbaeva@kbtu.kz"}
+      ],
+      "instagram": "ise.ac"
+    },
+    {
+      "id": "smsgt",
+      "short": "ШМиЗТ",
+      "name": "Школа материаловедения и зелёных технологий",
+      "rooms": ["102", "105", "410A"],
+      "phone": "+7 727 357 42 42",
+      "ext": ["473", "529"],
+      "contacts": [
+        {"role": "Декан", "email": "n.beisenkhanov@kbtu.kz"},
+        {"role": "Заместитель декана", "email": "r.sarsembekova@kbtu.kz"}
+      ],
+      "instagram": "smsgt_kbtu"
+    },
+    {
+      "id": "kma",
+      "short": "КМА",
+      "name": "Казахстанская морская академия",
+      "rooms": ["255"],
+      "phone": "+7 727 357 42 42",
+      "ext": ["390", "395"],
+      "contacts": [
+        {"role": "Декан", "email": "r.biktashev@kbtu.kz"},
+        {"role": "Заместитель декана", "email": "g.nurlaeva@kbtu.kz"}
+      ],
+      "instagram": "kma.kbtu"
+    },
+    {
+      "id": "ssn",
+      "short": "ШСН",
+      "name": "Школа социальных наук",
+      "rooms": ["332", "333"],
+      "phone": "+7 727 357 42 42",
+      "ext": ["400", "405"],
+      "contacts": [
+        {"role": "Декан", "email": "e.telmanova@kbtu.kz"},
+        {"role": "Менеджер", "email": "a.kalmurza@kbtu.kz"}
+      ],
+      "instagram": ""
+    }
+  ]
+}
