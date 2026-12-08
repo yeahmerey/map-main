@@ -6,13 +6,25 @@ import { PlaceCard } from '../components/map/PlaceCard';
 import { ProfileSheet } from '../components/map/ProfileSheet';
 import { RoutePanel } from '../components/map/RoutePanel';
 import { RecentChips, RoutePlanner } from '../components/map/RoutePlanner';
+import { ShaftCard } from '../components/map/ShaftCard';
 import { FilledButton, TextButton, TonalButton } from '../components/ui/Buttons';
 import { CenterSpinner } from '../components/ui/Spinner';
 import { useAuth } from '../context/AuthContext';
 import { useCampus } from '../context/CampusContext';
 import { useUi } from '../context/UiContext';
 import { api } from '../services/api';
-import { floorNode, floorShape, hitShape, pointForShape, shapeBounds } from '../services/campus';
+import {
+  campusFrame,
+  campusGhost,
+  floorNode,
+  floorShape,
+  hitShaft,
+  hitShape,
+  pointForShape,
+  shapeBounds,
+  shaftLevels,
+  shaftNode,
+} from '../services/campus';
 import { fetchRecent, saveRecent, withRoute, withoutRoute } from '../services/recentRoutes';
 import { SearchPage } from './SearchPage';
 
@@ -38,6 +50,7 @@ export function MapPage() {
 
   const [level, setLevel] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [shaft, setShaft] = useState(null); // выбранная лестница / лифт: { kind, verticalId }
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
   const [routes, setRoutes] = useState([]);
@@ -103,6 +116,7 @@ export function MapPage() {
     new Promise((resolve) => setSearchReq({ pickStart, showRecent, resolve }));
 
   const showPlace = (p) => {
+    setShaft(null);
     setSelected(p);
     setLevel(p.level);
     const f = c.floor(p.level);
@@ -124,6 +138,7 @@ export function MapPage() {
     setFrom(frm);
     setTo(dst);
     setSelected(null);
+    setShaft(null);
     setRoutes(rs);
     setRouteIdx(0);
     setStep(0);
@@ -219,6 +234,11 @@ export function MapPage() {
   const floor = cur != null ? c.floor(cur) : null;
   const seg = route?.segments.find((s) => s.level === cur) ?? null;
   const highlight = routing ? (to?.level === cur ? to?.shapeId : null) : selected?.shapeId;
+  const showShaft = shaft && !routing && !selected;
+  const ringNode = showShaft ? shaftNode(floor, shaft.kind, shaft.verticalId)?.id ?? null : null;
+  // все этажи на одном холсте: общая рамка и бледный контур корпуса под текущим этажом
+  const frame = useMemo(() => campusFrame(c.floors), [c.floors]);
+  const ghost = useMemo(() => campusGhost(c.floors, cur), [c.floors, cur]);
   let start = null, end = null;
   if (route) {
     const first = route.segments[0], last = route.segments[route.segments.length - 1];
@@ -227,15 +247,23 @@ export function MapPage() {
   }
 
   const overlay = useMemo(
-    () => ({ highlight, route: seg, startPoint: start, endPoint: end }),
+    () => ({ highlight, route: seg, startPoint: start, endPoint: end, ringNode }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [highlight, seg, start?.[0], start?.[1], end?.[0], end?.[1]],
+    [highlight, seg, start?.[0], start?.[1], end?.[0], end?.[1], ringNode],
   );
 
   const onTap = useCallback(
     (p) => {
       if (routing || !floor) return;
+      // лестница / лифт важнее комнаты под ним: по ним переходят между этажами
+      const n = hitShaft(floor, p);
+      if (n) {
+        setSelected(null);
+        setShaft({ kind: n.kind, verticalId: n.verticalId });
+        return;
+      }
       const s = hitShape(floor, p);
+      setShaft(null);
       setSelected(s ? pointForShape(floor.level, s, c.officeIn(s.id)) : null);
     },
     [routing, floor, c],
@@ -282,7 +310,7 @@ export function MapPage() {
 
   const map = (
     <div className="map-area">
-      <MapView key={`map-${cur}`} ref={view} floor={floor} overlay={overlay} onTap={onTap} padding={8} keepInView />
+      <MapView ref={view} floor={floor} overlay={overlay} onTap={onTap} padding={8} keepInView frame={frame} ghost={ghost} />
     </div>
   );
 
@@ -290,7 +318,7 @@ export function MapPage() {
     <FloorSelector
       levels={levels}
       current={cur}
-      routeLevels={route?.levels ?? []}
+      routeLevels={route?.levels ?? (selected ? [selected.level] : showShaft ? shaftLevels(c.floors, shaft.kind, shaft.verticalId) : [])}
       onSelect={(l) => {
         const i = route ? route.segments.findIndex((s) => s.level === l) : -1;
         if (i >= 0) goStep(routeIdx, i); // этаж из маршрута — сразу нужный шаг
@@ -333,6 +361,15 @@ export function MapPage() {
       onClose={() => setSelected(null)}
       onRouteTo={() => routeTo(selected)}
       onRouteFrom={() => routeFrom(selected)}
+    />
+  ) : showShaft ? (
+    <ShaftCard
+      key={`shaft-${shaft.kind}-${shaft.verticalId}`}
+      shaft={shaft}
+      levels={shaftLevels(c.floors, shaft.kind, shaft.verticalId)}
+      current={cur}
+      onLevel={setLevel}
+      onClose={() => setShaft(null)}
     />
   ) : wide ? (
     <div className="side-stack" key="idle">

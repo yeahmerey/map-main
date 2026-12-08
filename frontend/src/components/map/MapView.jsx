@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { shapeBounds } from '../../services/campus';
 import { colors as themeColors, isDark, onDarkChange } from '../../services/theme';
 import { FloorLayer } from './FloorLayer';
@@ -34,14 +34,32 @@ function contentBounds(floor) {
   return { l: r.l - 40, t: r.t - 40, r: r.r + 40, b: r.b + 40 };
 }
 
+/** Бледный силуэт всего корпуса: видно, где этаж находится в здании (например, 5 этаж — только вдоль Толе би). */
+const Ghost = memo(function Ghost({ parts, dark }) {
+  const edge = dark ? '#34323D' : '#D9D6E2';
+  const fill = dark ? '#1D1C23' : '#ECEAF2';
+  return (
+    <g style={{ pointerEvents: 'none' }}>
+      {parts.map((d, i) => (
+        <path key={`e${i}`} d={d} fill="none" stroke={edge} strokeWidth={5} strokeLinejoin="miter" />
+      ))}
+      {parts.map((d, i) => (
+        <path key={`f${i}`} d={d} fill={fill} stroke={fill} strokeWidth={1.5} />
+      ))}
+    </g>
+  );
+});
+
 /**
  * Масштабируемая карта одного этажа (как InteractiveViewer + CustomPaint).
  * ref: { focus(rect, exact), fitAll() }. Редактор получает «сырые» события указателя
  * в координатах холста: onPointerDown / onPointerMove / onPointerUp ({x, y, clientX, clientY}).
  * keepInView — план нельзя утащить за край окна карты (и под боковую панель), а сильно уменьшить нельзя.
+ * frame — общая рамка всех этажей: тогда при смене этажа вид не меняется (вписывается только один раз),
+ * ghost — контур корпуса под этажом (см. FloorLayer).
  */
 export const MapView = forwardRef(function MapView(
-  { floor, overlay, onTap, panEnabled = true, background, onPointerDown, onPointerMove, onPointerUp, padding = 0, keepInView = false },
+  { floor, overlay, onTap, panEnabled = true, background, onPointerDown, onPointerMove, onPointerUp, padding = 0, keepInView = false, frame = null, ghost = null },
   ref,
 ) {
   const hostRef = useRef(null);
@@ -57,6 +75,10 @@ export const MapView = forwardRef(function MapView(
   floorRef.current = floor;
   const keepRef = useRef(keepInView);
   keepRef.current = keepInView;
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
+  /** Что вписываем в окно и в каких границах держим карту. */
+  const bounds = useCallback(() => frameRef.current ?? contentBounds(floorRef.current), []);
 
   useEffect(() => onDarkChange(setDark), []);
 
@@ -83,16 +105,17 @@ export const MapView = forwardRef(function MapView(
     [],
   );
 
-  // План вписывается при открытии этажа и при изменении ширины окна (высота не важна).
+  // План вписывается при открытии этажа (с общей рамкой — только один раз)
+  // и при изменении ширины окна (высота не важна).
   const fitIfNeeded = useCallback(() => {
     const { w, h } = sizeRef.current;
-    const f = floorRef.current;
     if (!w || !h) return;
-    if (fitted.current.level === f.level && fitted.current.w === w) return;
-    fitted.current = { level: f.level, w };
+    const key = frameRef.current ? 'frame' : floorRef.current.level;
+    if (fitted.current.level === key && fitted.current.w === w) return;
+    fitted.current = { level: key, w };
     cancelAnimationFrame(anim.current);
-    setMatrix(matrixFor(contentBounds(f)));
-  }, [matrixFor, setMatrix]);
+    setMatrix(matrixFor(bounds()));
+  }, [matrixFor, setMatrix, bounds]);
 
   useLayoutEffect(() => {
     const el = hostRef.current;
@@ -119,7 +142,7 @@ export const MapView = forwardRef(function MapView(
       let s = Math.min(Math.max(next.s, MIN_SCALE), MAX_SCALE);
       let { tx, ty } = next;
       if (keepRef.current && w && h) {
-        const b = contentBounds(f);
+        const b = bounds();
         const bw = b.r - b.l, bh = b.b - b.t;
         // меньше, чем «весь план в окне» × 0.6, не уменьшаем
         const fit = Math.min((w - 2 * EDGE) / bw, (h - 2 * EDGE) / bh);
@@ -143,7 +166,7 @@ export const MapView = forwardRef(function MapView(
       if (h / s <= maxY - minY) ty = Math.min(Math.max(ty, h - maxY * s), -minY * s);
       return { s, tx, ty };
     },
-    [],
+    [bounds],
   );
 
   const animateTo = useCallback(
@@ -181,10 +204,10 @@ export const MapView = forwardRef(function MapView(
         animateTo(matrixFor({ l: cx - side / 2, t: cy - side / 2, r: cx + side / 2, b: cy + side / 2 }, 0.9, 3.5));
       },
       fitAll() {
-        animateTo(matrixFor(contentBounds(floorRef.current)));
+        animateTo(matrixFor(bounds()));
       },
     }),
-    [animateTo, matrixFor],
+    [animateTo, matrixFor, bounds],
   );
 
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
@@ -312,7 +335,11 @@ export const MapView = forwardRef(function MapView(
               style={{ pointerEvents: 'none' }}
             />
           )}
-          <FloorLayer floor={floor} overlay={overlay} colors={colors} dark={dark} />
+          {ghost?.length > 0 && <Ghost parts={ghost} dark={dark} />}
+          {/* key: при смене этажа новый план плавно проявляется */}
+          <g key={frame ? floor.level : 'floor'} className={frame ? 'floor-enter' : undefined}>
+            <FloorLayer floor={floor} overlay={overlay} colors={colors} dark={dark} />
+          </g>
         </g>
       </svg>
     </div>

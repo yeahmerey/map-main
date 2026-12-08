@@ -1128,9 +1128,9 @@ textarea.tf-input {
   scrollbar-width: none;
 }
 .floor-item {
-  width: 42px;
+  min-width: 42px;
   margin: 0 1px;
-  flex: none;
+  flex: 1 0 42px;
   border: none;
   border-radius: 12px;
   background: transparent;
@@ -1165,6 +1165,66 @@ textarea.tf-input {
 }
 .floor-item.active .floor-dot {
   background: var(--md-inverse-primary);
+}
+
+/* смена этажа: камера на месте, новый план проявляется */
+.floor-enter {
+  animation: floor-enter 220ms ease-out;
+}
+@keyframes floor-enter {
+  from {
+    opacity: 0;
+  }
+}
+.shaft-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shaft-pulse 1.6s ease-out infinite;
+}
+@keyframes shaft-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floor-enter,
+  .shaft-pulse {
+    animation: none;
+  }
+}
+
+.shaft-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+}
+.shaft-level {
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background 150ms;
+}
+.shaft-level:hover {
+  background: var(--md-surface-container);
+}
+.shaft-level.active {
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
+  border-color: transparent;
 }
 
 .search-bar {
@@ -1204,6 +1264,12 @@ textarea.tf-input {
 }
 .place-card {
   padding: 14px 10px 16px 18px;
+}
+.shaft-card {
+  padding: 14px 10px 16px 18px;
+}
+.shaft-card .shaft-levels {
+  margin-right: 8px;
 }
 .staff-row {
   margin-bottom: 4px;

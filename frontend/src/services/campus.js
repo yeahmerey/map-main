@@ -176,3 +176,54 @@ export function entrances(floors) {
   for (const f of floors) for (const n of f.nodes) if (n.kind === 'entrance') out.push([f.level, n]);
   return out;
 }
+
+// ---------------------------------------------------------------- здание целиком
+
+const union = (a, b) => (a ? { l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) } : b);
+
+/**
+ * Общая рамка всех этажей (с запасом под подписи улиц). Все этажи рисуются на одном холсте,
+ * поэтому при переключении этажа карта остаётся на месте — как в 2GIS.
+ */
+export function campusFrame(floors) {
+  let r = null;
+  for (const f of floors) for (const s of f.shapes) if (s.points?.length >= 2) r = union(r, shapeBounds(s));
+  if (!r) return null;
+  return { l: r.l - 40, t: r.t - 40, r: r.r + 40, b: r.b + 40 };
+}
+
+/** Контур корпуса: части здания со всех этажей, кроме текущего (рисуются бледно под этажом). */
+export function campusGhost(floors, level) {
+  const out = [];
+  for (const f of floors) {
+    if (f.level === level) continue;
+    for (const s of f.shapes) if (s.kind === 'building' && s.points?.length >= 3) out.push(pathD(shapePts(s)));
+  }
+  return [...new Set(out)];
+}
+
+/** Лестница или лифт под пальцем (radius — в координатах холста). */
+export function hitShaft(f, [x, y], radius = 16) {
+  let best = null, bestD = radius * radius;
+  for (const n of f.nodes) {
+    if (!isVertical(n.kind) || !n.verticalId) continue;
+    const d = (n.x - x) ** 2 + (n.y - y) ** 2;
+    if (d <= bestD) {
+      bestD = d;
+      best = n;
+    }
+  }
+  return best;
+}
+
+/** На каких этажах есть эта лестница / лифт (одинаковый verticalId = одна шахта). */
+export function shaftLevels(floors, kind, verticalId) {
+  return floors
+    .filter((f) => f.nodes.some((n) => n.kind === kind && n.verticalId === verticalId))
+    .map((f) => f.level)
+    .sort((a, b) => a - b);
+}
+
+/** Узел этой шахты на этаже. */
+export const shaftNode = (f, kind, verticalId) =>
+  f?.nodes.find((n) => n.kind === kind && n.verticalId === verticalId) ?? null;

@@ -225,6 +225,18 @@ export const FloorLayer = memo(function FloorLayer({ floor, overlay, colors, dar
         );
       })}
 
+      {/* 6b. Выбранная лестница / лифт */}
+      {(() => {
+        const n = floorNode(floor, overlay.ringNode);
+        if (!n) return null;
+        return (
+          <g style={{ pointerEvents: 'none' }}>
+            <circle cx={n.x} cy={n.y} r={20} fill={withAlpha(primary, 0.18)} stroke={primary} strokeWidth={3} />
+            <circle className="shaft-pulse" cx={n.x} cy={n.y} r={20} fill="none" stroke={primary} strokeWidth={2} />
+          </g>
+        );
+      })()}
+
       {/* 7. Редактор: граф */}
       {overlay.showEdges &&
         floor.edges.map((e, i) => {
