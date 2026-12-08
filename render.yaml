@@ -1,0 +1,22 @@
+# Render Blueprint: бэкенд Campus Tap (FastAPI). Фронтенд — на Vercel (frontend/vercel.json).
+services:
+  - type: web
+    name: campus-tap-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DEMO
+        value: "false"
+      - key: FIREBASE_PROJECT_ID
+        value: kbtu-map-app
+      # адрес сайта на Vercel, например https://campus-tap.vercel.app (вводится при создании)
+      - key: CORS_ORIGINS
+        sync: false

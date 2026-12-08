@@ -24,6 +24,16 @@ docker compose up --build
 Внутри два контейнера: `backend` (uvicorn, порт 8000 внутри сети) и `frontend` (nginx раздаёт
 собранный React и проксирует `/api` на backend).
 
+## Деплой: Vercel (сайт) + Render (API)
+
+- **Render** — бэкенд по `render.yaml` (New → Blueprint → этот репозиторий). Переменная
+  `CORS_ORIGINS` — адрес сайта на Vercel, например `https://campus-tap.vercel.app`.
+  Демо-режим на Render не запустится (защита от `DEMO=true` на публичном сервере).
+- **Vercel** — фронтенд: Root Directory `frontend`, переменная `VITE_API_URL` — адрес сервиса
+  на Render, например `https://campus-tap-api.onrender.com`. Настройки сборки — в `frontend/vercel.json`.
+- **Firebase** → Authentication → Settings → Authorized domains: добавить домен Vercel.
+- Бесплатный Render засыпает через 15 минут без запросов: первый запрос после этого идёт ~30–60 с.
+
 ## Запуск для разработки
 
 ```bash

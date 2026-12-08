@@ -26,10 +26,20 @@ class Settings:
     # Сколько секунд держать этажи и сотрудников в памяти, чтобы не читать Firestore на каждый запрос.
     cache_ttl: float = field(default_factory=lambda: float(os.getenv("CACHE_TTL", "20")))
 
-    # Разрешённые источники для разработки (vite dev server).
+    # С каких сайтов можно обращаться к API из браузера (через запятую).
+    # Локально — vite dev server; на Render — домен сайта на Vercel, например https://campus-tap.vercel.app
     cors_origins: list[str] = field(
-        default_factory=lambda: [o for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o]
+        default_factory=lambda: [
+            o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()
+        ]
     )
+
+    # Дополнительно — по шаблону (например, предпросмотры Vercel: https://campus-tap-.*\.vercel\.app)
+    cors_origin_regex: str | None = field(default_factory=lambda: os.getenv("CORS_ORIGIN_REGEX") or None)
+
+    # Сервер в интернете (Render ставит RENDER=true): демо-режим там запрещён,
+    # иначе любой стал бы администратором без пароля.
+    public_server: bool = field(default_factory=lambda: _bool("RENDER") or _bool("PUBLIC_SERVER"))
 
     @property
     def firestore_base(self) -> str:

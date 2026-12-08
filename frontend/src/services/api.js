@@ -8,6 +8,10 @@ export class ApiError extends Error {
   }
 }
 
+// Где API: по умолчанию тот же сайт (/api — nginx в Docker или прокси Vite).
+// На Vercel фронтенд и бэкенд на разных доменах: VITE_API_URL=https://<сервис>.onrender.com
+const API_BASE = `${(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')}/api`;
+
 let credentials = async () => ({});
 
 /** Откуда брать заголовки входа: задаёт AuthContext. */
@@ -20,7 +24,7 @@ async function request(method, path, body) {
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let r;
   try {
-    r = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    r = await fetch(`${API_BASE}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
     throw new ApiError('unavailable: нет соединения с сервером', 'unavailable', 0);
   }
@@ -57,7 +61,7 @@ export const api = {
 
 async function requestWithSignal(path, signal) {
   const headers = await credentials();
-  const r = await fetch(`/api${path}`, { headers, signal });
+  const r = await fetch(`${API_BASE}${path}`, { headers, signal });
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(data?.message || `Ошибка ${r.status}`, data?.code || 'internal', r.status);
   return data;
