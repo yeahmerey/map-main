@@ -1026,6 +1026,77 @@ textarea.tf-input {
   color: var(--md-on-surface-variant);
   font-size: 13px;
 }
+/* экран «Проверьте почту» */
+.verify-hero {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: var(--md-primary-container);
+}
+.verify-email {
+  justify-self: center;
+  align-self: center;
+  margin: 0 auto;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--md-surface-container-high);
+  font-weight: 650;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.verify-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 10px;
+}
+.verify-steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+.verify-steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
+}
+.verify-tip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--md-surface-container);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.verify-tip .icon {
+  margin-top: 1px;
+  flex: none;
+}
+.verify-sender {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+}
+
 .pw-checklist {
   display: flex;
   flex-wrap: wrap;

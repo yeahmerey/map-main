@@ -1,0 +1,108 @@
+{
+  "source": "Список известных мест главного корпуса: названия помещений по номеру кабинета",
+  "note": "Название подставляется, только если у помещения на карте его ещё нет (правка в редакторе важнее). match.name — переименовать помещение с таким названием. entrances — входы, которых нет на плане: добавляются, если рядом (40) нет своего входа, и связываются с ближайшей точкой коридора.",
+  "places": [
+    {
+      "level": 0,
+      "number": "1",
+      "name": "Диспетчерская",
+      "category": "service"
+    },
+    {
+      "level": 0,
+      "number": "47",
+      "name": "Лаборатория Gamedev",
+      "category": "lab"
+    },
+    {
+      "level": 1,
+      "number": "140",
+      "name": "Лаборатория Honeywell",
+      "category": "lab"
+    },
+    {
+      "level": 1,
+      "number": "152",
+      "name": "Карьерный центр",
+      "category": "office"
+    },
+    {
+      "level": 1,
+      "number": "155",
+      "name": "Работа со студентами",
+      "category": "office"
+    },
+    {
+      "level": 1,
+      "number": "158",
+      "name": "Библиотека",
+      "category": "library"
+    },
+    {
+      "level": 1,
+      "number": "180",
+      "name": "Школа ИТ и инженерии",
+      "category": "office"
+    },
+    {
+      "level": 2,
+      "match": {
+        "name": "Атриум (над столовой)"
+      },
+      "name": "Зал Независимости",
+      "category": "hall"
+    },
+    {
+      "level": 2,
+      "number": "250a",
+      "name": "Служба безопасности",
+      "category": "service"
+    },
+    {
+      "level": 2,
+      "number": "255",
+      "name": "Морская академия",
+      "category": "office"
+    },
+    {
+      "level": 3,
+      "number": "356",
+      "name": "Школа энергетики",
+      "category": "office"
+    },
+    {
+      "level": 4,
+      "number": "400a",
+      "name": "Аудитория Кунаева",
+      "category": "lecture"
+    },
+    {
+      "level": 4,
+      "number": "415",
+      "name": "Проректор по науке",
+      "category": "office"
+    },
+    {
+      "level": 4,
+      "number": "466",
+      "name": "Ректор",
+      "category": "office",
+      "description": "Зона администрации"
+    },
+    {
+      "level": 4,
+      "number": "470",
+      "name": "Аль-Фараби холл",
+      "category": "hall"
+    }
+  ],
+  "entrances": [
+    {
+      "level": 1,
+      "id": "n1_kazybek",
+      "x": 560,
+      "y": 320,
+      "name": "Вход с ул. Казыбек би"
+    }
+  ]
+}

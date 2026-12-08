@@ -238,7 +238,7 @@ export function MapPage() {
   const ringNode = showShaft ? shaftNode(floor, shaft.kind, shaft.verticalId)?.id ?? null : null;
   // все этажи на одном холсте: общая рамка и бледный контур корпуса под текущим этажом
   const frame = useMemo(() => campusFrame(c.floors), [c.floors]);
-  const ghost = useMemo(() => campusGhost(c.floors, cur), [c.floors, cur]);
+  const ghost = useMemo(() => campusGhost(c.floors, cur, frame?.axis ?? null), [c.floors, cur, frame]);
   let start = null, end = null;
   if (route) {
     const first = route.segments[0], last = route.segments[route.segments.length - 1];

@@ -90,6 +90,26 @@ def test_dart_sort_sorts():
         assert a == sorted(a)
 
 
+def test_known_places(client):
+    floors = {f["level"]: f for f in client.get("/api/campus").json()["floors"]}
+    rooms = {(lvl, s["number"]): s for lvl, f in floors.items() for s in f["shapes"] if s["kind"] == "room"}
+    assert rooms[(4, "466")]["name"] == "Ректор" and rooms[(4, "466")]["category"] == "office"
+    assert rooms[(0, "47")]["name"] == "Лаборатория Gamedev" and rooms[(0, "47")]["category"] == "lab"
+    # круглый атриум 2 этажа — Зал Независимости
+    assert any(s["name"] == "Зал Независимости" for s in floors[2]["shapes"])
+    hit = client.get("/api/search", params={"q": "Gamedev"}).json()[0]
+    assert hit["level"] == 0 and "Gamedev" in hit["title"]
+    # вход с ул. Казыбек би: есть на 1 этаже и от него строится маршрут
+    north = next(n for n in floors[1]["nodes"] if n["id"] == "n1_kazybek")
+    assert north["kind"] == "entrance"
+    room = next(s for s in floors[1]["shapes"] if s["number"] == "127")
+    routes = client.post(
+        "/api/route",
+        json={"from": {"level": 1, "nodeId": north["id"]}, "to": {"level": 1, "shapeId": room["id"]}},
+    ).json()
+    assert routes and routes[0]["segments"][0]["level"] == 1
+
+
 def test_dean_offices(client):
     data = client.get("/api/campus").json()
     site = next(d for d in data["deans"] if d["short"] == "ШИТиИ")

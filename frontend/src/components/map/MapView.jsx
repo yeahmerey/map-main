@@ -338,7 +338,7 @@ export const MapView = forwardRef(function MapView(
           {ghost?.length > 0 && <Ghost parts={ghost} dark={dark} />}
           {/* key: при смене этажа новый план плавно проявляется */}
           <g key={frame ? floor.level : 'floor'} className={frame ? 'floor-enter' : undefined}>
-            <FloorLayer floor={floor} overlay={overlay} colors={colors} dark={dark} />
+            <FloorLayer floor={floor} overlay={overlay} colors={colors} dark={dark} site={frame} />
           </g>
         </g>
       </svg>

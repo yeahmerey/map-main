@@ -49,17 +49,42 @@ export function VerifyEmailPage() {
     <div className="auth-page">
       <ThemeToggleButton className="auth-theme" />
       <div className="auth-form">
-        <div className="center-text">
-          <Icon name="mark_email_unread" size={64} />
+        <div className="verify-hero">
+          <Icon name="mark_email_unread" size={34} color="var(--md-primary)" />
         </div>
-        <h2 className="headline-small center-text">Подтвердите почту</h2>
-        <div className="center-text body">
-          Мы отправили письмо на {auth.user?.email || 'вашу почту'}. Откройте ссылку из письма — карта откроется сама.
+        <h2 className="headline-small center-text">Проверьте почту</h2>
+        <div className="center-text body muted">Мы отправили ссылку для подтверждения на</div>
+        <div className="verify-email">{auth.user?.email || 'вашу почту'}</div>
+
+        <ol className="verify-steps">
+          <li>
+            <span>
+              Откройте письмо <b>о подтверждении почты</b>
+            </span>
+          </li>
+          <li>
+            <span>
+              Нажмите на <b>ссылку</b> в письме
+            </span>
+          </li>
+          <li>
+            <span>Вернитесь сюда — карта откроется сама</span>
+          </li>
+        </ol>
+
+        <div className="verify-tip">
+          <Icon name="schedule" size={18} color="var(--md-primary)" />
+          <div>
+            <div>
+              Обычно письмо приходит за <b>1–3 минуты</b>.
+            </div>
+            <div className="muted">
+              Не видите его? Загляните в «Спам» или «Другие». Отправитель:{' '}
+              <span className="verify-sender">noreply@kbtu-map-app.firebaseapp.com</span>
+            </div>
+          </div>
         </div>
-        <div className="note-box">
-          Письмо может идти до 5–10 минут. Если его нет, проверьте папки «Нежелательная почта» и «Другие». Отправитель:
-          noreply@kbtu-map-app.firebaseapp.com.
-        </div>
+
         <div className="row center gap-8 muted">
           <Spinner size={14} stroke={2} />
           <span>Ждём подтверждения…</span>

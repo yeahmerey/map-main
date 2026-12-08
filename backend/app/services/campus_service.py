@@ -16,6 +16,7 @@ from ..db.firestore import Firestore
 from ..db.local_store import LocalStore
 from ..migration.seed import seed_floors, seed_json, seed_stamp
 from ..schemas.campus import CampusData, FloorMap, Staff
+from .places import apply_places
 
 
 class CampusRepository(ABC):
@@ -77,7 +78,7 @@ class FirestoreCampusRepository(CampusRepository):
             except AppError:
                 # ошибка сотрудников не мешает карте — оставляем прежний список
                 staff = self._cache.staff if self._cache else []
-            self._cache = CampusData(floors=floors, staff=staff)
+            self._cache = CampusData(floors=apply_places(floors), staff=staff)
             self._at = time.monotonic()
             return self._cache
 
@@ -149,7 +150,7 @@ class LocalCampusRepository(CampusRepository):
     async def load(self, user: AuthUser) -> CampusData:
         async with self._lock:
             self._ensure_loaded()
-            return CampusData(floors=list(self._floors or []), staff=list(self._staff))
+            return CampusData(floors=apply_places(list(self._floors or [])), staff=list(self._staff))
 
     async def save_floor(self, user: AuthUser, floor: FloorMap) -> None:
         async with self._lock:
